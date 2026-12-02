@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tablero Ejecutivo FED 2027 — LORETO (Noviembre 2026)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #eef2f6; color: #1b2631; padding: 14px; }
+    .container { max-width: 1380px; margin: 0 auto; }
+    .banner {
+      background: #1b2631; color: #fff; border-radius: 12px; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .banner h1 { font-size: 18px; letter-spacing: 0.3px; margin-bottom: 4px; }
+    .banner .sub { font-size: 12.5px; color: #d0d3d4; }
+    .legend {
+      background: #283747; border-radius: 8px; padding: 7px 12px;
+      display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; font-weight: 700;
+    }
+    .toolbar {
+      background: #fff; border-radius: 10px; padding: 10px 14px; margin: 10px 0;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid #d5d8dc;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select {
+      padding: 7px 12px; border-radius: 7px; border: 1px solid #bfc9ca;
+      font-size: 13px; font-weight: 600; color: #1b2631; background: #f8f9f9; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px;
+      border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none;
+      color: #fff; transition: transform 0.1s ease, opacity 0.15s ease; border: none; cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-mes { background: #1e8449; }
+    .btn-futuro { background: #1565c0; }
+    .btn-disabled { background: #95a5a6; pointer-events: none; }
+    .grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start;
+    }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      border-radius: 10px; padding: 8px 10px 6px; margin-bottom: 10px;
+      border: 1.5px solid #ccc; box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .card-head {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .badge {
+      padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .card-title { font-size: 12.5px; font-weight: 700; flex: 1; color: #1b2631; }
+    .cols-hdr {
+      display: flex; gap: 6px; font-size: 10px; font-weight: 700; color: #566573; text-align: right;
+    }
+    .row-ind {
+      background: #fff; border-radius: 6px; padding: 6px 8px; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px; font-size: 12px;
+    }
+    .cod { font-weight: 800; width: 64px; flex-shrink: 0; }
+    .desc { flex: 1; color: #2c3e50; font-size: 11.5px; }
+    .nd { width: 78px; text-align: right; font-family: Consolas, monospace; font-size: 11px; color: #566573; flex-shrink: 0; }
+    .basal { width: 48px; text-align: right; font-family: Consolas, monospace; font-size: 11px; color: #7f8c8d; flex-shrink: 0; }
+    .meta { width: 48px; text-align: right; font-family: Consolas, monospace; font-size: 11px; font-weight: 700; color: #1b4f72; flex-shrink: 0; }
+    .pct-pill {
+      width: 64px; text-align: center; padding: 3px 0; border-radius: 6px;
+      font-weight: 800; font-size: 12px; flex-shrink: 0;
+    }
+    .kpi-bar {
+      background: #fff; border-radius: 10px; border: 1px solid #cbd5e1;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 14px; margin-top: 4px;
+    }
+    @media (max-width: 820px) { .kpi-bar { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-item { display: flex; align-items: center; gap: 10px; }
+    .kpi-num { font-size: 28px; font-weight: 800; }
+    .kpi-tit { font-size: 12px; font-weight: 800; color: #1b2631; }
+    .kpi-sub { font-size: 10.5px; color: #566573; }
+    .kpi-val { font-size: 12px; font-weight: 800; margin-top: 2px; }
+    footer { text-align: center; font-size: 11px; color: #7f8c8d; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="banner">
+      <div>
+        <h1>AVANCE DE COMPROMISOS DE GESTIÓN Y METAS DE COBERTURA — FED 2027 (LORETO)</h1>
+        <div class="sub" id="subBanner"></div>
+      </div>
+      <div class="legend">
+        <span style="color:#ec7063;">● &lt; Basal: Rojo</span>
+        <span style="color:#f4d03f;">● Basal a Meta: Amarillo</span>
+        <span style="color:#2ecc71;">● &gt;= Meta: Verde</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label for="selVerif" style="font-size:12.5px;font-weight:700;">Evaluación Semáforo:</label>
+        <select id="selVerif" onchange="render()">
+          <option value="1ra" selected>1ra Verificación (o 2da si es N/A)</option>
+          <option value="2da">2da Verificación (Meta Final)</option>
+        </select>
+      </div>
+      <div class="toolbar-right">
+        <a id="btnZipMes" class="btn btn-mes" download>📥 Descargar Excel del Mes de Evaluación</a>
+        <a id="btnZipFuturo" class="btn btn-futuro" download>📦 Descargar Excel Futuro (Ene–Dic)</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div id="colLeft"></div>
+      <div id="colRight"></div>
+    </div>
+
+    <div class="kpi-bar" id="kpiBar"></div>
+    <footer>Generado automáticamente desde DataHisweb (conFED_2027_*) · Publicado en GitHub Pages (ASEGBAR)</footer>
+  </div>
+
+  <script>
+    const DATA = {"anio": "2026", "mes": "Noviembre", "provincia": "ALTO AMAZONAS", "actualizado": "01/12/2026 19:14", "zip_mes": {"href": "descargas/Reportes_FED2027_Mes_Evaluacion.zip", "count": 17, "mb": 3.8, "omitido": false}, "zip_futuro": {"href": "descargas/Reportes_FED2027_Futuro_Ene_Dic.zip", "count": 17, "mb": 57.47, "omitido": false}, "grupos": [{"col": "left", "cat": "dit", "badge_top": "CG", "badge_num": "01", "badge_color": "#F4B400", "bg_color": "#FFF9E6", "border_color": "#F4B400", "text_badge": "#1E1E1E", "titulo": "SI-01. Gestantes: 1ra APN 1er trim. y anemia", "indicadores": [{"codigo": "SI-01.01", "desc": "1ra APN 1er trimestre (<14 SG)", "num": 112, "den": 139, "pct": 80.58, "basal": 69.8, "m1": 71.0, "m2": 72.0}, {"codigo": "SI-01.02", "desc": "Gestantes con anemia: trat. y Hb", "num": 4, "den": 22, "pct": 18.18, "basal": 46.8, "m1": null, "m2": 48.0}, {"codigo": "SI-01.03", "desc": "Gestantes sin anemia: suplem. y Hb", "num": 18, "den": 149, "pct": 12.08, "basal": 31.5, "m1": null, "m2": 34.0}]}, {"col": "left", "cat": "dit", "badge_top": "CG", "badge_num": "02", "badge_color": "#F4B400", "bg_color": "#FFF9E6", "border_color": "#F4B400", "text_badge": "#1E1E1E", "titulo": "SI-02. Bacteriuria positiva, ITU y tratamiento", "indicadores": [{"codigo": "SI-02.01", "desc": "Bacteriuria (+), urocultivo, ITU y trat.", "num": 0, "den": 63, "pct": 0.0, "basal": 0.0, "m1": null, "m2": 12.0}]}, {"col": "left", "cat": "dit", "badge_top": "CG", "badge_num": "03", "badge_color": "#F4B400", "bg_color": "#FFF9E6", "border_color": "#F4B400", "text_badge": "#1E1E1E", "titulo": "SI-03. Exámenes de glucosa en gestación", "indicadores": [{"codigo": "SI-03.01", "desc": "Dos exámenes de glucosa (<14 y 25-33 SG)", "num": 1, "den": 198, "pct": 0.51, "basal": 0.4, "m1": null, "m2": 35.0}]}, {"col": "left", "cat": "dit", "badge_top": "CG", "badge_num": "04", "badge_color": "#00ACC1", "bg_color": "#E0F7FA", "border_color": "#00ACC1", "text_badge": "#FFFFFF", "titulo": "SI-04. Niñas y niños 6m y 12m: hierro y Hb", "indicadores": [{"codigo": "SI-04.01", "desc": "Niños 6m a término: hierro 4m + Hb 6m", "num": 167, "den": 295, "pct": 56.61, "basal": 66.6, "m1": 68.0, "m2": 70.0}, {"codigo": "SI-04.02", "desc": "Niños 6m BPN/Prem.: 3 Hb + 2 hierro", "num": 3, "den": 13, "pct": 23.08, "basal": 38.7, "m1": null, "m2": 42.0}, {"codigo": "SI-04.03", "desc": "Niños 12m con anemia: 3 trat. + 4 Hb", "num": 1, "den": 9, "pct": 11.11, "basal": 41.5, "m1": null, "m2": 46.5}, {"codigo": "SI-04.04", "desc": "Niños 12m sin anemia: suplem. + 2 Hb", "num": 128, "den": 194, "pct": 65.98, "basal": 58.2, "m1": null, "m2": 62.0}]}, {"col": "right", "cat": "dit", "badge_top": "CG", "badge_num": "05", "badge_color": "#7CB342", "bg_color": "#EDF7E1", "border_color": "#7CB342", "text_badge": "#FFFFFF", "titulo": "SI-05. Adolescentes mujeres (12-17 años)", "indicadores": [{"codigo": "SI-05.01", "desc": "Adolescentes 12-17a con 1er dosaje Hb", "num": 45, "den": 414, "pct": 10.87, "basal": 20.6, "m1": 24.0, "m2": 26.0}, {"codigo": "SI-05.02", "desc": "Adolescentes sin anemia: SF+cons.+2do Hb", "num": 56, "den": 326, "pct": 17.18, "basal": 44.8, "m1": null, "m2": 50.0}]}, {"col": "right", "cat": "dit", "badge_top": "CG", "badge_num": "06", "badge_color": "#424242", "bg_color": "#EFEFEF", "border_color": "#424242", "text_badge": "#FFFFFF", "titulo": "SI-06. Tamizaje de depresión en gestación", "indicadores": [{"codigo": "SI-06.01", "desc": "Parto >=37 SG con tamizaje depresión APN", "num": 63, "den": 186, "pct": 33.87, "basal": 12.2, "m1": null, "m2": 27.0}]}, {"col": "right", "cat": "viol", "badge_top": "CG", "badge_num": "V1", "badge_color": "#D81B60", "bg_color": "#FCE4EC", "border_color": "#D81B60", "text_badge": "#FFFFFF", "titulo": "VI-01. Violencia en gestantes (Detección y Paquete)", "indicadores": [{"codigo": "VI-01.01", "desc": "Gestantes tamizaje y detección (+) viol.", "num": 13, "den": 174, "pct": 7.47, "basal": 17.2, "m1": 17.2, "m2": 17.2}, {"codigo": "VI-01.02", "desc": "Gestantes Dx viol.: 2 CSM + 6 psicot.", "num": 5, "den": 6, "pct": 83.33, "basal": 57.3, "m1": null, "m2": 60.4}]}, {"col": "right", "cat": "mc", "badge_top": "MC", "badge_num": "1-3", "badge_color": "#1565C0", "bg_color": "#E3F2FD", "border_color": "#1565C0", "text_badge": "#FFFFFF", "titulo": "METAS DE COBERTURA (MC-01, MC-02 y MC-03)", "indicadores": [{"codigo": "MC-01.01", "desc": "Paquete gestante Q1-Q2 (Ex+6APN+5SF)", "num": 37, "den": 93, "pct": 39.78, "basal": 29.5, "m1": null, "m2": 32.5}, {"codigo": "MC-02.01", "desc": "Paquete niño <12m Q1-Q2 (Vac+SF+Hb+VitA)", "num": 142, "den": 1425, "pct": 9.96, "basal": 18.3, "m1": null, "m2": 30.5}, {"codigo": "MC-03.01", "desc": "Paquete RN 21d (BCG/HvB+3CRED+Tamiz.)", "num": 124, "den": 226, "pct": 54.87, "basal": 47.5, "m1": 49.5, "m2": 52.5}]}]};
+
+    function semaforo(pct, basal, meta, den) {
+      if (den <= 0) return { bg: '#7f8c8d', fg: '#ffffff', tag: 'SIN DATA' };
+      if (pct >= meta) return { bg: '#1e8449', fg: '#ffffff', tag: 'VERDE' };
+      if (pct >= basal) return { bg: '#f1c40f', fg: '#1e1e1e', tag: 'AMARILLO' };
+      return { bg: '#c0392b', fg: '#ffffff', tag: 'ROJO' };
+    }
+
+    function setupButtons() {
+      const bMes = document.getElementById('btnZipMes');
+      if (DATA.zip_mes && DATA.zip_mes.count > 0 && !DATA.zip_mes.omitido) {
+        bMes.href = DATA.zip_mes.href;
+        bMes.textContent = `📥 Descargar Excel Mes (${DATA.mes} ${DATA.anio}) · ${DATA.zip_mes.count} arch. (${DATA.zip_mes.mb} MB)`;
+      } else {
+        bMes.classList.add('btn-disabled');
+        bMes.textContent = '📥 Excel Mes (No disponible)';
+      }
+
+      const bFut = document.getElementById('btnZipFuturo');
+      if (DATA.zip_futuro && DATA.zip_futuro.count > 0 && !DATA.zip_futuro.omitido) {
+        bFut.href = DATA.zip_futuro.href;
+        bFut.textContent = `📦 Descargar Excel Futuro Ene–Dic (${DATA.anio}) · ${DATA.zip_futuro.count} arch. (${DATA.zip_futuro.mb} MB)`;
+      } else {
+        bFut.classList.add('btn-disabled');
+        bFut.textContent = DATA.zip_futuro && DATA.zip_futuro.omitido
+          ? '📦 Excel Futuro (>95 MB, excede límite GitHub)'
+          : '📦 Excel Futuro (No disponible)';
+      }
+    }
+
+    function render() {
+      const modo = document.getElementById('selVerif').value;
+      const modoTxt = modo === '2da' ? '2da Verif. (Meta Final)' : '1ra Verif. (o 2da si N/A)';
+      document.getElementById('subBanner').textContent =
+        `Periodo: ${DATA.mes} ${DATA.anio}  |  Provincia: ${DATA.provincia}  |  Meta: ${modoTxt}  |  Actualizado: ${DATA.actualizado}`;
+
+      const leftEl = document.getElementById('colLeft');
+      const rightEl = document.getElementById('colRight');
+      leftEl.innerHTML = '';
+      rightEl.innerHTML = '';
+
+      let cntV = 0, cntA = 0, cntR = 0;
+      let ditOk = 0, violOk = 0, mcOk = 0;
+
+      DATA.grupos.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.background = g.bg_color;
+        card.style.borderColor = g.border_color;
+
+        let html = `
+          <div class="card-head">
+            <span class="badge" style="background:${g.badge_color};color:${g.text_badge};">${g.badge_top} ${g.badge_num}</span>
+            <span class="card-title">${g.titulo}</span>
+            <div class="cols-hdr">
+              <span style="width:78px;">Num/Den</span>
+              <span style="width:48px;">Basal</span>
+              <span style="width:48px;color:#1b4f72;">Meta</span>
+              <span style="width:64px;text-align:center;color:#1b2631;">Avance</span>
+            </div>
+          </div>
+        `;
+
+        g.indicadores.forEach(ind => {
+          const metaAct = (modo === '2da') ? ind.m2 : (ind.m1 !== null ? ind.m1 : ind.m2);
+          const sem = semaforo(ind.pct, ind.basal, metaAct, ind.den);
+
+          if (sem.tag === 'VERDE') {
+            cntV++;
+            if (g.cat === 'dit') ditOk++;
+            else if (g.cat === 'viol') violOk++;
+            else mcOk++;
+          } else if (sem.tag === 'AMARILLO') cntA++;
+          else if (sem.tag === 'ROJO') cntR++;
+
+          html += `
+            <div class="row-ind">
+              <span class="cod">${ind.codigo}</span>
+              <span class="desc">${ind.desc}</span>
+              <span class="nd">${ind.num.toLocaleString()}/${ind.den.toLocaleString()}</span>
+              <span class="basal">${ind.basal.toFixed(1)}%</span>
+              <span class="meta">${metaAct.toFixed(1)}%</span>
+              <span class="pct-pill" style="background:${sem.bg};color:${sem.fg};">${ind.pct.toFixed(1)}%</span>
+            </div>
+          `;
+        });
+
+        card.innerHTML = html;
+        if (g.col === 'left') leftEl.appendChild(card);
+        else rightEl.appendChild(card);
+      });
+
+      document.getElementById('kpiBar').innerHTML = `
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#117864;">06</div>
+          <div>
+            <div class="kpi-tit">Compromisos DIT</div>
+            <div class="kpi-sub">12 indicadores (SI-01 a SI-06)</div>
+            <div class="kpi-val" style="color:#117864;">En Meta (Verde): ${ditOk} / 12</div>
+          </div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#ad1457;">01</div>
+          <div>
+            <div class="kpi-tit">Compromiso Violencia</div>
+            <div class="kpi-sub">02 indicadores (VI-01.01/.02)</div>
+            <div class="kpi-val" style="color:#ad1457;">En Meta (Verde): ${violOk} / 2</div>
+          </div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#1565c0;">03</div>
+          <div>
+            <div class="kpi-tit">Metas de Cobertura</div>
+            <div class="kpi-sub">03 indicadores (MC-01 a MC-03)</div>
+            <div class="kpi-val" style="color:#1565c0;">En Meta (Verde): ${mcOk} / 3</div>
+          </div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-num" style="color:#1b2631;">17</div>
+          <div>
+            <div class="kpi-tit">Semáforo General</div>
+            <div class="kpi-sub">Cumplimiento vs Metas Loreto</div>
+            <div class="kpi-val">🟢 ${cntV} &nbsp;&nbsp; 🟡 ${cntA} &nbsp;&nbsp; 🔴 ${cntR}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    setupButtons();
+    render();
+  </script>
+</body>
+</html>
